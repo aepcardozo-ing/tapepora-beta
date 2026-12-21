@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>VialTrack Beta 0.2 — Relevamiento Vial Offline</title>
+
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --border-soft: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --radius: 16px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    #app {
+      min-height: 100vh;
+      max-width: 580px;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid #0f172a;
+      border-right: 1px solid #0f172a;
+    }
+
+    /* Botones base */
+    button, label.btn-file {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:active, label.btn-file:active { transform: scale(0.98); }
+
+    /* Tarjetas */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .label-xs {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* Grids utilitarios */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    /* Setup View */
+    #view-setup {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 14px 32px;
+    }
+
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-amber { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-green { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-slate { background: var(--surface-2); color: #cbd5e1; border: 1px solid var(--border); }
+
+    .opt-btn {
+      padding: 11px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: #cbd5e1;
+      border: 2px solid var(--surface-2);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .opt-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .opt-btn.active-light {
+      background: #f8fafc;
+      color: #020617;
+      border-color: #f8fafc;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .axis-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .resume-banner {
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.45);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Live View */
+    #view-live {
+      height: 100vh;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .hud-top {
+      background: var(--surface);
+      border-bottom: 1px solid var(--surface-2);
+      padding: 10px 14px 10px;
+      z-index: 10;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .prog-big {
+      font-size: 38px;
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .dir-pill {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    .hud-metrics {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--surface-2);
+      text-align: center;
+    }
+    .metric-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
+    .metric-val { font-size: 15px; font-weight: 900; color: #ffffff; margin-top: 1px; }
+    .metric-unit { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+
+    .sim-bar {
+      background: rgba(245, 158, 11, 0.14);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fcd34d;
+    }
+
+    .sim-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sim-btn.active {
+      background: var(--amber);
+      color: #020617;
+      border-color: var(--amber);
+    }
+
+    #map-wrap {
+      position: relative;
+      flex: 1;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .map-ctrls {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .map-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .map-legend {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--surface-2);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .dot-i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+    .hud-bottom {
+      background: var(--surface);
+      border-top: 1px solid var(--surface-2);
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    /* Review View */
+    #view-review {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 14px 32px;
+    }
+
+    /* Inputs & Forms */
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (min-width: 600px) {
+      .modal-sheet { border-radius: 24px; }
+    }
+
+    .modal-head {
+      background: var(--bg);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .modal-foot {
+      background: var(--bg);
+      padding: 12px 16px;
+      border-top: 1px solid var(--surface-2);
+    }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      color: #cbd5e1;
+      border: 1.5px solid var(--surface-2);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .chip.active-light {
+      background: #f8fafc;
+      color: #020617;
+      border-color: #f8fafc;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .photo-card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-kb {
+      position: absolute; bottom: 4px; left: 4px;
+      background: rgba(0, 0, 0, 0.78); color: #fff;
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px;
+    }
+    .photo-del {
+      position: absolute; top: 4px; right: 4px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--red); color: #fff; font-size: 12px; font-weight: 900;
+    }
+
+    .list-item {
+      background: var(--bg);
+      border: 1px solid var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #f8fafc;
+      color: #020617;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      max-width: 90vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 1: CONFIGURACIÓN RÁPIDA (INICIO)                             -->
+    <!-- ===================================================================== -->
+    <section id="view-setup">
+      <header class="card header-bar">
+        <div>
+          <div class="brand-title">
+            <span class="brand-dot"></span>
+            <span>VialTrack <span style="color:var(--accent);font-size:13px;">Beta 0.2</span></span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Relevamiento Vial 100% Offline</div>
+        </div>
+        <span id="setup-gps-badge" class="badge badge-amber">GPS...</span>
+      </header>
+
+      <!-- Banner de recuperación de sesión activa -->
+      <div id="resume-banner" class="resume-banner hidden">
+        <div>
+          <div style="font-size:11px;font-weight:900;color:var(--accent);text-transform:uppercase;">Relevamiento en curso</div>
+          <div id="resume-info" style="font-size:12px;color:#e2e8f0;margin-top:2px;"></div>
+        </div>
+        <button id="btn-resume" type="button" class="btn-secondary" style="background:var(--accent);border-color:var(--accent);color:#fff;">
+          Continuar →
+        </button>
+      </div>
+
+      <!-- Estado del Eje Oficial GeoJSON -->
+      <div class="card">
+        <span class="label-xs">Eje Vial (GeoJSON)</span>
+        <div class="axis-box">
+          <div style="flex:1;min-width:180px;">
+            <div id="axis-status-title" style="font-size:14px;font-weight:900;color:#fff;">Verificando eje_oficial.geojson...</div>
+            <div id="axis-status-sub" style="font-size:11px;color:var(--text-muted);margin-top:2px;">Proyección lineal al eje</div>
+          </div>
+          <label class="btn-file btn-secondary">
+            📂 Cargar .geojson
+            <input id="input-geojson-file" type="file" accept=".geojson,.json,application/geo+json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Modo de Operación -->
+      <div class="card">
+        <span class="label-xs">Modo de Operación</span>
+        <div class="grid-2">
+          <button type="button" data-mode="gps" class="opt-btn mode-btn active">📡 GPS Real</button>
+          <button type="button" data-mode="simulator" class="opt-btn mode-btn">🚗 Modo Simulador</button>
+        </div>
+        <p id="mode-hint" style="font-size:11px;color:var(--text-muted);margin-top:8px;">
+          Usa el sensor GPS satelital del celular (sin internet) proyectado al eje cargado.
+        </p>
+      </div>
+
+      <!-- Sector y Clima -->
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <span class="label-xs">Sector</span>
+          <div class="grid-3">
+            <button type="button" data-sector="Conservación" class="opt-btn sector-btn active">Conservación</button>
+            <button type="button" data-sector="Rutina" class="opt-btn sector-btn">Rutina</button>
+            <button type="button" data-sector="General" class="opt-btn sector-btn">General</button>
+          </div>
+        </div>
+        <div>
+          <span class="label-xs">Condición Climática</span>
+          <div class="grid-3">
+            <button type="button" data-clima="Seco" class="opt-btn clima-btn active-light">☀️ Seco</button>
+            <button type="button" data-clima="Lluvia" class="opt-btn clima-btn">🌧️ Lluvia</button>
+            <button type="button" data-clima="Post-lluvia" class="opt-btn clima-btn">⛅ Post-lluvia</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón Iniciar -->
+      <button id="btn-start" type="button" class="btn-primary">
+        <span>▶</span> INICIAR RELEVAMIENTO
+      </button>
+
+      <!-- Historial Local -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span class="label-xs" style="margin:0;">Relevamientos Guardados</span>
+          <span id="history-count" class="badge badge-slate">0</span>
+        </div>
+        <div id="history-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 2: EN RUTA (PRINCIPAL)                                       -->
+    <!-- ===================================================================== -->
+    <section id="view-live" class="hidden">
+      <div class="hud-top">
+        <div class="hud-row">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);">
+              <span>Progresiva Actual</span>
+              <span id="live-wakelock" class="badge badge-slate" style="padding:2px 6px;font-size:9px;color:#fcd34d;">☀️ Activa</span>
+            </div>
+            <div id="live-prog" class="prog-big tabular">Km 318+800</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+            <span id="live-dir" class="dir-pill">↓ NORTE (CDE→ASU)</span>
+            <span id="live-acc" class="badge badge-green" style="font-size:10px;padding:3px 8px;">GPS ±--m</span>
+          </div>
+        </div>
+
+        <div class="grid-4 hud-metrics">
+          <div>
+            <div class="metric-lbl">Distancia</div>
+            <div id="live-dist" class="metric-val tabular">0.00 <span class="metric-unit">km</span></div>
+          </div>
+          <div>
+            <div class="metric-lbl">Tiempo</div>
+            <div id="live-time" class="metric-val tabular">00:00:00</div>
+          </div>
+          <div>
+            <div class="metric-lbl">Velocidad</div>
+            <div id="live-speed" class="metric-val tabular">0 <span class="metric-unit">km/h</span></div>
+          </div>
+          <div>
+            <div class="metric-lbl">Hallazgos</div>
+            <div id="live-count" class="metric-val tabular" style="color:var(--accent);">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra Simulador -->
+      <div id="sim-bar" class="sim-bar hidden">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span>🚗 Simulador</span>
+          <button id="btn-sim-play" type="button" class="sim-btn active">Pausar</button>
+          <button id="btn-sim-flip" type="button" class="sim-btn">⇄ Invertir</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button type="button" data-spd="40" class="sim-btn sim-spd">40</button>
+          <button type="button" data-spd="60" class="sim-btn sim-spd active">60</button>
+          <button type="button" data-spd="90" class="sim-btn sim-spd">90</button>
+        </div>
+      </div>
+
+      <!-- Mapa Táctico Offline -->
+      <div id="map-wrap">
+        <canvas id="tactical-canvas"></canvas>
+        <div class="map-ctrls">
+          <button id="btn-zoom-in" type="button" class="map-btn">+</button>
+          <button id="btn-zoom-out" type="button" class="map-btn">−</button>
+          <button id="btn-center" type="button" class="map-btn" style="color:var(--accent);" title="Centrar GPS">🎯</button>
+        </div>
+        <div class="map-legend">
+          <span><span class="dot-i" style="background:var(--blue);"></span>GPS</span>
+          <span><span class="dot-i" style="background:var(--accent);border-radius:2px;height:4px;"></span>Traza</span>
+          <span><span class="dot-i" style="background:var(--red);"></span>Hallazgo</span>
+        </div>
+      </div>
+
+      <!-- Botones Inferiores -->
+      <div class="hud-bottom">
+        <button id="btn-add-defect" type="button" class="btn-primary" style="font-size:19px;padding:16px;">
+          <span style="font-size:24px;line-height:1;">+</span> MARCAR HALLAZGO
+        </button>
+        <div class="grid-2">
+          <button id="btn-pause" type="button" class="btn-secondary" style="background:rgba(245,158,11,0.16);color:#fcd34d;border-color:rgba(245,158,11,0.38);">
+            ⏸ Pausar
+          </button>
+          <button id="btn-finish" type="button" class="btn-secondary" style="background:#f8fafc;color:#020617;border-color:#f8fafc;">
+            ⏹ Finalizar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 4: REVISIÓN Y EXPORTACIÓN                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-review" class="hidden">
+      <div class="header-bar">
+        <div>
+          <h2 style="font-size:20px;font-weight:900;">Revisión y Exportación</h2>
+          <div id="rev-sub" style="font-size:12px;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <button id="btn-rev-home" type="button" class="btn-secondary">← Inicio</button>
+      </div>
+
+      <div class="grid-4">
+        <div class="card" style="padding:10px;text-align:center;">
+          <div class="metric-lbl">Distancia</div>
+          <div id="rev-km" class="metric-val tabular">0.00 km</div>
+        </div>
+        <div class="card" style="padding:10px;text-align:center;">
+          <div class="metric-lbl">Tiempo</div>
+          <div id="rev-time" class="metric-val tabular">00:00:00</div>
+        </div>
+        <div class="card" style="padding:10px;text-align:center;">
+          <div class="metric-lbl">Clima</div>
+          <div id="rev-clima" class="metric-val" style="color:var(--amber);">Seco</div>
+        </div>
+        <div class="card" style="padding:10px;text-align:center;">
+          <div class="metric-lbl">Hallazgos</div>
+          <div id="rev-total" class="metric-val tabular" style="color:var(--accent);">0</div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+        <button id="btn-export-zip" type="button" class="btn-primary">
+          📦 Exportar Paquete (.ZIP)
+        </button>
+        <div class="grid-2">
+          <button id="btn-export-csv" type="button" class="btn-secondary">📊 Solo CSV</button>
+          <button id="btn-export-kml" type="button" class="btn-secondary">🌍 Solo KML</button>
+        </div>
+        <div id="export-status" class="hidden" style="font-size:12px;font-weight:800;color:#fcd34d;text-align:center;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span class="label-xs" style="margin:0;">Marcadores del Recorrido</span>
+          <span style="font-size:11px;color:var(--text-muted);">Toca Editar para refinar</span>
+        </div>
+        <div id="rev-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 3: FICHA DE HALLAZGO (MODAL)                                 -->
+    <!-- ===================================================================== -->
+    <div id="modal-defect" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div>
+            <div id="def-title" style="font-size:16px;font-weight:900;">Nuevo Hallazgo</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:3px;">
+              <span id="def-raw-badge" class="badge badge-amber tabular" style="font-size:10px;padding:2px 8px;">GPS Bruto: Km 318+800</span>
+              <span id="def-dir-lbl" style="font-size:11px;font-weight:800;color:#cbd5e1;">NORTE</span>
+            </div>
+          </div>
+          <button id="btn-def-close" type="button" class="btn-secondary" style="padding:8px 12px;">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Puntual vs Por Extensión -->
+          <div class="grid-2">
+            <button type="button" data-dtype="Puntual" class="opt-btn dtype-btn active">📍 Puntual</button>
+            <button type="button" data-dtype="Por Extensión" class="opt-btn dtype-btn">📏 Por Extensión</button>
+          </div>
+
+          <!-- Progresivas -->
+          <div class="grid-2">
+            <div>
+              <span class="label-xs">Progresiva Inicial</span>
+              <input id="inp-prog-start" type="text" class="tabular" placeholder="318+800" />
+            </div>
+            <div id="ext-box" class="hidden">
+              <span class="label-xs">Progresiva Final</span>
+              <div style="display:flex;gap:6px;">
+                <input id="inp-prog-end" type="text" class="tabular" placeholder="318+500" style="border-color:var(--accent);" />
+                <button id="btn-cap-end" type="button" class="btn-secondary" style="background:var(--accent);border-color:var(--accent);color:#fff;white-space:nowrap;">
+                  📡 Aquí
+                </button>
+              </div>
+              <div id="ext-len-lbl" class="tabular" style="font-size:11px;font-weight:900;color:var(--amber);margin-top:4px;">Longitud: 0 m</div>
+            </div>
+          </div>
+
+          <!-- Categoría -->
+          <div>
+            <span class="label-xs">Categoría</span>
+            <select id="sel-category"></select>
+          </div>
+
+          <!-- Ubicación Transversal -->
+          <div>
+            <span class="label-xs">Ubicación Transversal</span>
+            <div class="chip-wrap">
+              <button type="button" data-tloc="Calzada" class="chip tloc-btn">Calzada</button>
+              <button type="button" data-tloc="Banquina Ext." class="chip tloc-btn">Banquina Ext.</button>
+              <button type="button" data-tloc="Banquina Int." class="chip tloc-btn">Banquina Int.</button>
+              <button type="button" data-tloc="Franja de Dominio" class="chip tloc-btn">Franja de Dominio</button>
+            </div>
+          </div>
+
+          <!-- Observaciones -->
+          <div>
+            <span class="label-xs">Observaciones (Opcional)</span>
+            <textarea id="inp-notes" rows="2" placeholder="Detalle rápido..."></textarea>
+          </div>
+
+          <!-- Fotos (0 a N) -->
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="label-xs" style="margin:0;">Fotos (Opcional • 0 a N)</span>
+              <span id="def-photo-cnt" style="font-size:11px;font-weight:800;color:var(--text-muted);">0 fotos</span>
+            </div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <label class="btn-file btn-secondary">
+                📷 Cámara
+                <input id="inp-cam" type="file" accept="image/*" capture="environment" class="hidden" />
+              </label>
+              <label class="btn-file btn-secondary">
+                🖼️ Galería
+                <input id="inp-gal" type="file" accept="image/*" multiple class="hidden" />
+              </label>
+            </div>
+            <div id="def-photo-grid" class="photo-grid"></div>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button id="btn-def-save" type="button" class="btn-primary">💾 GUARDAR HALLAZGO</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL CONFIRMACIÓN -->
+    <div id="modal-confirm" class="modal-backdrop hidden" style="align-items:center;padding:16px;z-index:70;">
+      <div class="card" style="width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;">
+        <h3 id="conf-title" style="font-size:17px;font-weight:900;">Confirmar</h3>
+        <p id="conf-msg" style="font-size:13px;color:#cbd5e1;line-height:1.4;"></p>
+        <div class="grid-2">
+          <button id="btn-conf-no" type="button" class="btn-secondary">Cancelar</button>
+          <button id="btn-conf-yes" type="button" class="btn-secondary" style="background:var(--accent);border-color:var(--accent);color:#fff;">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * 1. GENERADOR .ZIP PURO EN JAVASCRIPT (Sin CDN — 100% Offline)
+     * Implementa PKZIP método 0 (STORE) + CRC32 estándar.
+     * ========================================================================= */
+    const PureZip = (() => {
+      const crcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[i] = c >>> 0;
+      }
+      function crc32(bytes) {
+        let c = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      }
+      function u16(v) { return [v & 0xff, (v >>> 8) & 0xff]; }
+      function u32(v) { return [v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff]; }
+
+      function build(files) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        files.forEach(f => {
+          const nameBytes = enc.encode(f.name);
+          const dataBytes = f.data instanceof Uint8Array ? f.data : enc.encode(String(f.data));
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          const localHdr = new Uint8Array([
+            0x50, 0x4b, 0x03, 0x04, ...u16(20), ...u16(0x0800), ...u16(0),
+            ...u16(0), ...u16(0), ...u32(crc), ...u32(size), ...u32(size),
+            ...u16(nameBytes.length), ...u16(0)
+          ]);
+          localParts.push(localHdr, nameBytes, dataBytes);
+
+          const centralHdr = new Uint8Array([
+            0x50, 0x4b, 0x01, 0x02, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0),
+            ...u16(0), ...u16(0), ...u32(crc), ...u32(size), ...u32(size),
+            ...u16(nameBytes.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0),
+            ...u32(0), ...u32(offset)
+          ]);
+          centralParts.push(centralHdr, nameBytes);
+          offset += localHdr.length + nameBytes.length + size;
+        });
+
+        let centralSize = 0;
+        centralParts.forEach(p => centralSize += p.length);
+
+        const eocd = new Uint8Array([
+          0x50, 0x4b, 0x05, 0x06, ...u16(0), ...u16(0),
+          ...u16(files.length), ...u16(files.length),
+          ...u32(centralSize), ...u32(offset), ...u16(0)
+        ]);
+
+        return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+      }
+      return { build };
+    })();
+
+    /* =========================================================================
+     * 2. PERSISTENCIA LOCAL (IndexedDB: sesiones + eje_oficial.geojson en caché)
+     * ========================================================================= */
+    const LocalDB = (() => {
+      const DB_NAME = 'VialTrackBeta02_DB';
+      let db = null;
+      const mem = { sessions: {}, axis: null };
+
+      function init() {
+        return new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) return resolve(false);
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const d = e.target.result;
+              if (!d.objectStoreNames.contains('sessions')) d.createObjectStore('sessions', { keyPath: 'id' });
+              if (!d.objectStoreNames.contains('axis')) d.createObjectStore('axis', { keyPath: 'id' });
+            };
+            req.onsuccess = (e) => { db = e.target.result; resolve(true); };
+            req.onerror = () => resolve(false);
+          } catch { resolve(false); }
+        });
+      }
+
+      function saveAxis(axisData) {
+        return new Promise((resolve) => {
+          const rec = { id: 'official', ...axisData };
+          mem.axis = rec;
+          if (!db) return resolve();
+          try {
+            const tx = db.transaction('axis', 'readwrite');
+            tx.objectStore('axis').put(rec);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch { resolve(); }
+        });
+      }
+
+      function loadAxis() {
+        return new Promise((resolve) => {
+          if (!db) return resolve(mem.axis);
+          try {
+            const tx = db.transaction('axis', 'readonly');
+            const req = tx.objectStore('axis').get('official');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch { resolve(null); }
+        });
+      }
+
+      function saveSession(s) {
+        return new Promise((resolve) => {
+          mem.sessions[s.id] = s;
+          if (!db) return resolve();
+          try {
+            const tx = db.transaction('sessions', 'readwrite');
+            tx.objectStore('sessions').put(s);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch { resolve(); }
+        });
+      }
+
+      function getAllSessions() {
+        return new Promise((resolve) => {
+          if (!db) return resolve(Object.values(mem.sessions).sort((a, b) => b.startedAt - a.startedAt));
+          try {
+            const tx = db.transaction('sessions', 'readonly');
+            const req = tx.objectStore('sessions').getAll();
+            req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.startedAt - a.startedAt));
+            req.onerror = () => resolve([]);
+          } catch { resolve([]); }
+        });
+      }
+
+      function deleteSession(id) {
+        return new Promise((resolve) => {
+          delete mem.sessions[id];
+          if (!db) return resolve();
+          try {
+            const tx = db.transaction('sessions', 'readwrite');
+            tx.objectStore('sessions').delete(id);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch { resolve(); }
+        });
+      }
+
+      return { init, saveAxis, loadAxis, saveSession, getAllSessions, deleteSession };
+    })();
+
+    /* =========================================================================
+     * 3. MOTOR DE REFERENCIACIÓN LINEAL Y PARSER GEOJSON (RoadEngine)
+     * ========================================================================= */
+    const RoadEngine = (() => {
+      const R_EARTH = 6371000;
+      const PROG_REGEX = /(?:km\.?\s*)?(\d{1,3})\+(\d{1,3})/i;
+
+      // Eje de prueba (Oficina Técnica ~ Km 318+800) si aún no hay GeoJSON cargado
+      const DEMO_AXIS = (() => {
+        const coords = [
+          [-25.50950, -54.65500, 318800],
+          [-25.50780, -54.66450, 317800],
+          [-25.50520, -54.67420, 316800],
+          [-25.50350, -54.68480, 315800],
+          [-25.50210, -54.69600, 314800],
+          [-25.49900, -54.70680, 313800],
+          [-25.49580, -54.71850, 312800],
+          [-25.49400, -54.73020, 311800]
+        ];
+        const points = coords.map(([lat, lng, m]) => ({ lat, lng, m, name: `Km ${formatChainage(m)}` })).sort((a, b) => a.m - b.m);
+        const lines = [coords.map(([lat, lng]) => [lat, lng])];
+        return { isDemo: true, source: 'Modo Prueba (Km 311+800 a 318+800)', points, lines };
+      })();
+
+      function formatChainage(meters) {
+        if (meters == null || isNaN(meters)) return '000+000';
+        const c = Math.max(0, Math.round(meters));
+        return `${Math.floor(c / 1000)}+${String(c % 1000).padStart(3, '0')}`;
+      }
+
+      function parseChainage(input) {
+        if (typeof input === 'number') return input;
+        if (!input) return null;
+        const m = String(input).trim().match(PROG_REGEX);
+        if (m) return parseInt(m[1], 10) * 1000 + parseInt(m[2], 10);
+        const n = parseFloat(String(input).replace(/km/gi, '').replace(',', '.').trim());
+        if (isNaN(n)) return null;
+        return n < 1000 ? Math.round(n * 1000) : Math.round(n);
+      }
+
+      function haversine(lat1, lon1, lat2, lon2) {
+        const r = d => (d * Math.PI) / 180;
+        const dLat = r(lat2 - lat1), dLon = r(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(dLon / 2) ** 2;
+        return 2 * R_EARTH * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      // Parsea GeoJSON combinado (Point con properties.name "Km 187+717" + LineString/MultiLineString)
+      function parseGeoJSON(geojson, sourceName = 'eje_oficial.geojson') {
+        const points = [];
+        const lines = [];
+        const features = geojson.type === 'FeatureCollection' ? (geojson.features || []) : [geojson];
+
+        for (const f of features) {
+          if (!f || !f.geometry) continue;
+          const g = f.geometry;
+          if (g.type === 'Point' && Array.isArray(g.coordinates) && g.coordinates.length >= 2) {
+            const name = f.properties && f.properties.name ? String(f.properties.name) : '';
+            const match = name.match(PROG_REGEX);
+            if (match) {
+              const meters = parseInt(match[1], 10) * 1000 + parseInt(match[2], 10);
+              points.push({ lat: Number(g.coordinates[1]), lng: Number(g.coordinates[0]), m: meters, name });
+            }
+          } else if (g.type === 'LineString' && Array.isArray(g.coordinates) && g.coordinates.length >= 2) {
+            lines.push(g.coordinates.map(c => [Number(c[1]), Number(c[0])]));
+          } else if (g.type === 'MultiLineString' && Array.isArray(g.coordinates)) {
+            g.coordinates.forEach(part => {
+              if (part.length >= 2) lines.push(part.map(c => [Number(c[1]), Number(c[0])]));
+            });
+          }
+        }
+
+        points.sort((a, b) => a.m - b.m);
+        if (points.length < 2) {
+          throw new Error('El GeoJSON debe contener al menos 2 puntos con progresiva (ej. "Km 187+717").');
+        }
+        return { isDemo: false, source: sourceName, points, lines };
+      }
+
+      // Proyección perpendicular al segmento más cercano de los puntos ordenados
+      function projectToAxis(lat, lng, axis) {
+        const pts = axis.points;
+        const cosLat = Math.cos((lat * Math.PI) / 180);
+        const toXY = (la, lo) => [(lo - lng) * 111320 * cosLat, (la - lat) * 110540];
+
+        let bestDistSq = Infinity;
+        let bestM = pts[0].m;
+
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const [ax, ay] = toXY(a.lat, a.lng);
+          const [bx, by] = toXY(b.lat, b.lng);
+          const dx = bx - ax, dy = by - ay;
+          const lenSq = dx * dx + dy * dy;
+          let t = 0;
+          if (lenSq > 0.0001) {
+            t = Math.max(0, Math.min(1, ((-ax) * dx + (-ay) * dy) / lenSq));
+          }
+          const px = ax + t * dx, py = ay + t * dy;
+          const distSq = px * px + py * py;
+          if (distSq < bestDistSq) {
+            bestDistSq = distSq;
+            bestM = a.m + t * (b.m - a.m);
+          }
+        }
+        return { stationM: bestM, offsetM: Math.sqrt(bestDistSq) };
+      }
+
+      function isValidStep(prev, next) {
+        if (next.accuracy && next.accuracy > 65) return false;
+        if (!prev) return true;
+        const d = haversine(prev.lat, prev.lng, next.lat, next.lng);
+        const dt = Math.max(0.5, (next.ts - prev.ts) / 1000);
+        if (d / dt > 48) return false;
+        return d >= 2.5;
+      }
+
+      return { DEMO_AXIS, formatChainage, parseChainage, haversine, parseGeoJSON, projectToAxis, isValidStep };
+    })();
+
+    /* =========================================================================
+     * 4. EXPORTADOR OFFLINE (ZIP puro + CSV + KML)
+     * ========================================================================= */
+    const Exporter = (() => {
+      function cleanToken(str) {
+        return String(str || 'Otro')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 22) || 'Otro';
+      }
+      function photoFilename(f, idx) {
+        return `KM${f.progStart}_${f.sentidoShort}_${cleanToken(f.category)}_${String(idx + 1).padStart(2, '0')}.jpg`;
+      }
+      function csvCell(v) {
+        const s = String(v ?? '');
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+      function buildCSV(session) {
+        const cols = [
+          'ID', 'Fecha_Hora', 'Sector', 'Clima', 'Sentido', 'Tipo',
+          'Progresiva_GPS_Bruta', 'Progresiva_Inicio', 'Progresiva_Fin', 'Longitud_m',
+          'Latitud', 'Longitud', 'Categoria', 'Ubicacion_Transversal', 'Observaciones', 'Fotos'
+        ];
+        const rows = [cols.join(',')];
+        (session.findings || []).forEach((f, i) => {
+          const dt = new Date(f.ts).toLocaleString('es-PY', { hour12: false });
+          const fotos = (f.photos || []).map((_, pi) => photoFilename(f, pi)).join('; ');
+          rows.push([
+            i + 1, dt, session.sector, session.clima, f.sentidoLabel, f.type,
+            `Km ${f.rawProg}`, `Km ${f.progStart}`,
+            f.type === 'Por Extensión' && f.progEnd ? `Km ${f.progEnd}` : '',
+            f.type === 'Por Extensión' ? (f.lengthM || 0) : 0,
+            f.lat.toFixed(6), f.lng.toFixed(6),
+            f.category, f.transverse || '', f.notes || '', fotos
+          ].map(csvCell).join(','));
+        });
+        return '\uFEFF' + rows.join('\r\n');
+      }
+      function escXml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+      function buildKML(session) {
+        const coords = (session.track || []).map(p => `${p.lng.toFixed(6)},${p.lat.toFixed(6)},0`).join(' ');
+        const pins = (session.findings || []).map((f, i) => `
+    <Placemark>
+      <name>${escXml(`#${i + 1} Km ${f.progStart} - ${f.category}`)}</name>
+      <description>${escXml(`Sector: ${session.sector} | Clima: ${session.clima}\nSentido: ${f.sentidoLabel}\nTipo: ${f.type}${f.type === 'Por Extensión' ? ` (Fin: Km ${f.progEnd}, ${f.lengthM}m)` : ''}\nUbicación: ${f.transverse || '-'}\nObs: ${f.notes || '-'}\nGPS Bruto: Km ${f.rawProg}`)}</description>
+      <Point><coordinates>${f.lng.toFixed(6)},${f.lat.toFixed(6)},0</coordinates></Point>
+    </Placemark>`).join('');
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>${escXml(`VialTrack_${session.sector}_${new Date(session.startedAt).toISOString().slice(0, 10)}`)}</name>
+    <Style id="trackStyle"><LineStyle><color>ff1673f9</color><width>4</width></LineStyle></Style>
+    <Placemark>
+      <name>Recorrido (${(session.distanceM / 1000).toFixed(2)} km)</name>
+      <styleUrl>#trackStyle</styleUrl>
+      <LineString><tessellate>1</tessellate><coordinates>${coords}</coordinates></LineString>
+    </Placemark>${pins}
+  </Document>
+</kml>`;
+      }
+      function dataUrlToU8(url) {
+        const b64 = url.split(',')[1];
+        const bin = atob(b64);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        return u8;
+      }
+      async function deliver(blob, filename, mime) {
+        try {
+          const file = new File([blob], filename, { type: mime });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'VialTrack Export', text: filename });
+            return 'shared';
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return 'cancelled';
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+        return 'downloaded';
+      }
+      async function exportZIP(session) {
+        const files = [
+          { name: 'relevamiento.csv', data: buildCSV(session) },
+          { name: 'recorrido.kml', data: buildKML(session) }
+        ];
+        (session.findings || []).forEach(f => {
+          (f.photos || []).forEach((p, idx) => {
+            files.push({ name: `fotos/${photoFilename(f, idx)}`, data: dataUrlToU8(p.dataUrl) });
+          });
+        });
+        const blob = PureZip.build(files);
+        const stamp = new Date(session.startedAt).toISOString().replace(/[:T]/g, '-').slice(0, 16);
+        return deliver(blob, `VialTrack_${cleanToken(session.sector)}_${stamp}.zip`, 'application/zip');
+      }
+      return { buildCSV, buildKML, exportZIP, deliver };
+    })();
+
+    /* =========================================================================
+     * 5. MAPA TÁCTICO OFFLINE EN CANVAS (Renderiza GeoJSON + Mojones 1 km)
+     * ========================================================================= */
+    class TacticalMap {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.centerLat = -25.5095;
+        this.centerLng = -54.6550;
+        this.scale = 18000;
+        this.followGPS = true;
+        this.dragging = false;
+        this.lastPtr = null;
+        this.axis = RoadEngine.DEMO_AXIS;
+        this.track = [];
+        this.findings = [];
+        this.livePos = null;
+        this._bindPointer();
+        this.resize();
+      }
+      resize() {
+        const r = this.canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        this.canvas.width = Math.max(1, Math.floor(r.width * dpr));
+        this.canvas.height = Math.max(1, Math.floor(r.height * dpr));
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.w = r.width; this.h = r.height;
+        this.render();
+      }
+      _bindPointer() {
+        const down = (x, y) => { this.dragging = true; this.followGPS = false; this.lastPtr = { x, y }; };
+        const move = (x, y) => {
+          if (!this.dragging || !this.lastPtr) return;
+          this.centerLng -= (x - this.lastPtr.x) / this.scale;
+          this.centerLat += (y - this.lastPtr.y) / this.scale;
+          this.lastPtr = { x, y };
+          this.render();
+        };
+        const up = () => { this.dragging = false; this.lastPtr = null; };
+        this.canvas.addEventListener('mousedown', e => down(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+        window.addEventListener('mouseup', up);
+        this.canvas.addEventListener('touchstart', e => { if (e.touches.length === 1) down(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        this.canvas.addEventListener('touchmove', e => { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        this.canvas.addEventListener('touchend', up);
+      }
+      project(lat, lng) {
+        return [this.w / 2 + (lng - this.centerLng) * this.scale, this.h / 2 - (lat - this.centerLat) * this.scale];
+      }
+      zoom(f) { this.scale = Math.max(1500, Math.min(280000, this.scale * f)); this.render(); }
+      centerOnLive() {
+        if (this.livePos) {
+          this.centerLat = this.livePos.lat; this.centerLng = this.livePos.lng;
+          this.followGPS = true; this.render();
+        }
+      }
+      setAxis(axis) {
+        this.axis = axis;
+        // Precalcula mojones de 1 km para etiquetas rápidas en pantalla
+        this.milestones = [];
+        let lastKm = -999;
+        for (const p of axis.points) {
+          const km = Math.round(p.m / 1000);
+          if (km !== lastKm) {
+            this.milestones.push({ lat: p.lat, lng: p.lng, label: `Km ${km}` });
+            lastKm = km;
+          }
+        }
+        this.render();
+      }
+      update({ track, findings, livePos }) {
+        this.track = track || [];
+        this.findings = findings || [];
+        this.livePos = livePos || null;
+        if (this.followGPS && this.livePos) {
+          this.centerLat = this.livePos.lat;
+          this.centerLng = this.livePos.lng;
+        }
+        this.render();
+      }
+      render() {
+        const ctx = this.ctx;
+        if (!this.w || !this.h) return;
+
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(0, 0, this.w, this.h);
+
+        // Cuadrícula táctica
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.3)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < this.w; x += 44) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, this.h); ctx.stroke(); }
+        for (let y = 0; y < this.h; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(this.w, y); ctx.stroke(); }
+
+        // Líneas GeoJSON del eje vial
+        const lines = (this.axis && this.axis.lines && this.axis.lines.length)
+          ? this.axis.lines
+          : (this.axis && this.axis.points ? [this.axis.points.map(p => [p.lat, p.lng])] : []);
+
+        ctx.save();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (const line of lines) {
+          ctx.beginPath();
+          for (let i = 0; i < line.length; i++) {
+            const [x, y] = this.project(line[i][0], line[i][1]);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Mojones cada 1 km (visibles dentro del viewport)
+        if (this.milestones) {
+          ctx.font = 'bold 10px -apple-system, sans-serif';
+          ctx.textBaseline = 'middle';
+          for (const ms of this.milestones) {
+            const [x, y] = this.project(ms.lat, ms.lng);
+            if (x < -40 || x > this.w + 40 || y < -20 || y > this.h + 20) continue;
+            ctx.beginPath();
+            ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fill();
+            if (this.scale >= 7000) {
+              ctx.fillStyle = '#94a3b8';
+              ctx.fillText(ms.label, x + 7, y);
+            }
+          }
+        }
+
+        // Traza recorrida (naranja estilo Strava)
+        if (this.track.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = '#f97316';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          this.track.forEach((p, i) => {
+            const [x, y] = this.project(p.lat, p.lng);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Marcadores de hallazgos
+        this.findings.forEach((f, idx) => {
+          const [x, y] = this.project(f.lat, f.lng);
+          ctx.beginPath();
+          ctx.arc(x, y, 10, 0, Math.PI * 2);
+          ctx.fillStyle = f.type === 'Por Extensión' ? '#f59e0b' : '#ef4444';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(idx + 1), x, y);
+        });
+        ctx.textAlign = 'left';
+
+        // Posición GPS actual
+        if (this.livePos) {
+          const [x, y] = this.project(this.livePos.lat, this.livePos.lng);
+          ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.25)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#3b82f6'; ctx.fill();
+          ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        }
+      }
+    }
+
+    /* =========================================================================
+     * 6. CONTROLADOR PRINCIPAL DE INTERFAZ (FieldApp)
+     * ========================================================================= */
+    const FieldApp = (() => {
+      const CATEGORIES = {
+        'Conservación': [
+          'Bache', 'Fisura/Grieta', 'Cuneta obstruida', 'Alcantarilla',
+          'Baranda dañada', 'Hundimiento', 'Otro'
+        ],
+        'Rutina': [
+          'Limpieza de banquina', 'Maleza alta', 'Señalización vertical',
+          'Cartel publicitario', 'Punto de lluvia/Agua acumulada', 'Basura/Escombros', 'Otro'
+        ],
+        'General': [
+          'Bache', 'Fisura/Grieta', 'Cuneta obstruida', 'Alcantarilla',
+          'Baranda dañada', 'Hundimiento', 'Limpieza de banquina', 'Maleza alta',
+          'Señalización vertical', 'Cartel publicitario', 'Punto de lluvia/Agua acumulada',
+          'Basura/Escombros', 'Otro'
+        ]
+      };
+
+      const $ = id => document.getElementById(id);
+      let map = null;
+
+      const state = {
+        axis: RoadEngine.DEMO_AXIS,
+        setup: { mode: 'gps', sector: 'Conservación', clima: 'Seco' },
+        activeSession: null,
+        reviewSession: null,
+        editingId: null,
+        draft: null,
+        live: {
+          paused: false,
+          stationM: 318800,
+          refStationM: null,
+          sentidoShort: 'Norte',
+          sentidoLabel: 'NORTE (CDE→ASU, Decreciente)',
+          lat: -25.5095,
+          lng: -54.6550,
+          acc: null,
+          speedKmh: 0,
+          watchId: null,
+          timerId: null,
+          simId: null,
+          simPaused: false,
+          simSpeed: 60,
+          simDir: -1, // -1 decreciente (Norte), +1 creciente (Sur)
+          simIdx: 0,
+          simT: 0,
+          wakeLock: null
+        }
+      };
+
+      function toast(msg, ms = 2600) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('hidden'), ms);
+      }
+
+      function confirmBox(title, msg) {
+        return new Promise((resolve) => {
+          $('conf-title').textContent = title;
+          $('conf-msg').textContent = msg;
+          $('modal-confirm').classList.remove('hidden');
+          const finish = v => {
+            $('modal-confirm').classList.add('hidden');
+            $('btn-conf-yes').onclick = null;
+            $('btn-conf-no').onclick = null;
+            resolve(v);
+          };
+          $('btn-conf-yes').onclick = () => finish(true);
+          $('btn-conf-no').onclick = () => finish(false);
+        });
+      }
+
+      function showView(id) {
+        ['view-setup', 'view-live', 'view-review'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+      }
+
+      function fmtTime(ms) {
+        const s = Math.max(0, Math.floor(ms / 1000));
+        return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+          .map(n => String(n).padStart(2, '0')).join(':');
+      }
+
+      function updateAxisUI() {
+        const a = state.axis;
+        if (a.isDemo) {
+          $('axis-status-title').textContent = 'Modo Prueba (Eje Demo)';
+          $('axis-status-title').style.color = '#fcd34d';
+          $('axis-status-sub').textContent = `${a.points.length} puntos demo • Carga tu eje_oficial.geojson`;
+        } else {
+          const minP = RoadEngine.formatChainage(a.points[0].m);
+          const maxP = RoadEngine.formatChainage(a.points[a.points.length - 1].m);
+          $('axis-status-title').textContent = `✔ Eje oficial cargado`;
+          $('axis-status-title').style.color = '#6ee7b7';
+          $('axis-status-sub').textContent = `${a.points.length} puntos, ${a.lines.length} líneas • Km ${minP} a ${maxP}`;
+        }
+      }
+
+      async function loadInitialAxis() {
+        // 1. Intenta cargar desde caché IndexedDB primero para arranque instantáneo offline
+        const cached = await LocalDB.loadAxis();
+        if (cached && cached.points && cached.points.length >= 2) {
+          state.axis = cached;
+          updateAxisUI();
+        }
+        // 2. Intenta obtener './eje_oficial.geojson' (cuando está publicado en GitHub Pages)
+        try {
+          const resp = await fetch('./eje_oficial.geojson');
+          if (resp.ok) {
+            const json = await resp.json();
+            const parsed = RoadEngine.parseGeoJSON(json, 'eje_oficial.geojson');
+            state.axis = parsed;
+            await LocalDB.saveAxis(parsed);
+            updateAxisUI();
+            return;
+          }
+        } catch {
+          // Offline o archivo aún no publicado: mantiene caché o Demo
+        }
+        updateAxisUI();
+      }
+
+      function compressPhoto(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+              const MAX_W = 1280;
+              let w = img.width, h = img.height;
+              if (w > MAX_W) { h = Math.round((h * MAX_W) / w); w = MAX_W; }
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              const dataUrl = c.toDataURL('image/jpeg', 0.74);
+              const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+              resolve({ id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), dataUrl, kb });
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function acquireWakeLock() {
+        try {
+          if ('wakeLock' in navigator) {
+            state.live.wakeLock = await navigator.wakeLock.request('screen');
+            $('live-wakelock').textContent = '☀️ Pantalla Activa';
+          }
+        } catch {
+          $('live-wakelock').textContent = '📱 Mantén encendida';
+        }
+      }
+      function releaseWakeLock() {
+        try { if (state.live.wakeLock) { state.live.wakeLock.release(); state.live.wakeLock = null; } } catch {}
+      }
+
+      function updateLiveHUD() {
+        const s = state.activeSession;
+        if (!s) return;
+        $('live-prog').textContent = `Km ${RoadEngine.formatChainage(state.live.stationM)}`;
+        $('live-dir').textContent = state.live.sentidoShort === 'Norte' ? '↓ NORTE (CDE→ASU)' : '↑ SUR (ASU→CDE)';
+        $('live-dist').innerHTML = `${(s.distanceM / 1000).toFixed(2)} <span class="metric-unit">km</span>`;
+        $('live-speed').innerHTML = `${Math.round(state.live.speedKmh)} <span class="metric-unit">km/h</span>`;
+        $('live-count').textContent = s.findings.length;
+        $('live-time').textContent = fmtTime(s.elapsedMs);
+
+        const accEl = $('live-acc');
+        if (s.mode === 'simulator') {
+          accEl.textContent = 'SIM ±3m';
+          accEl.className = 'badge badge-amber';
+        } else if (state.live.acc != null) {
+          const a = Math.round(state.live.acc);
+          accEl.textContent = `GPS ±${a}m`;
+          accEl.className = a <= 15 ? 'badge badge-green' : 'badge badge-amber';
+        }
+
+        if (map) {
+          map.update({
+            track: s.track,
+            findings: s.findings,
+            livePos: { lat: state.live.lat, lng: state.live.lng }
+          });
+        }
+      }
+
+      function ingestPoint(lat, lng, accuracy, speedMps, ts) {
+        const s = state.activeSession;
+        if (!s || state.live.paused) return;
+
+        const prev = s.track.length ? s.track[s.track.length - 1] : null;
+        const pt = { lat, lng, accuracy, ts };
+        if (s.mode === 'gps' && !RoadEngine.isValidStep(prev, pt)) {
+          state.live.acc = accuracy;
+          updateLiveHUD();
+          return;
+        }
+
+        let stepM = 0;
+        if (prev) {
+          stepM = RoadEngine.haversine(prev.lat, prev.lng, lat, lng);
+          s.distanceM += stepM;
+        }
+
+        // Proyección lineal al eje oficial (sin error acumulativo)
+        const proj = RoadEngine.projectToAxis(lat, lng, state.axis);
+        state.live.stationM = proj.stationM;
+
+        // Detección automática de sentido con histéresis de 8 m
+        if (state.live.refStationM == null) {
+          state.live.refStationM = proj.stationM;
+        } else {
+          const delta = proj.stationM - state.live.refStationM;
+          if (Math.abs(delta) >= 8) {
+            if (delta < 0) {
+              state.live.sentidoShort = 'Norte';
+              state.live.sentidoLabel = 'NORTE (CDE→ASU, Decreciente)';
+            } else {
+              state.live.sentidoShort = 'Sur';
+              state.live.sentidoLabel = 'SUR (ASU→CDE, Creciente)';
+            }
+            state.live.refStationM = proj.stationM;
+          }
+        }
+
+        state.live.lat = lat;
+        state.live.lng = lng;
+        state.live.acc = accuracy;
+        state.live.speedKmh = (speedMps != null && !isNaN(speedMps))
+          ? speedMps * 3.6
+          : (prev && ts > prev.ts ? (stepM / ((ts - prev.ts) / 1000)) * 3.6 : 0);
+
+        s.track.push(pt);
+        updateLiveHUD();
+        if (s.track.length % 5 === 0) LocalDB.saveSession(s);
+      }
+
+      function startTracking(session) {
+        state.activeSession = session;
+        state.live.paused = false;
+        state.live.refStationM = null;
+
+        const pts = state.axis.points;
+        const startPt = session.track.length ? session.track[session.track.length - 1] : pts[pts.length - 1];
+        state.live.lat = startPt.lat;
+        state.live.lng = startPt.lng;
+        state.live.stationM = RoadEngine.projectToAxis(startPt.lat, startPt.lng, state.axis).stationM;
+
+        showView('view-live');
+        if (!map) map = new TacticalMap($('tactical-canvas'));
+        map.setAxis(state.axis);
+        map.followGPS = true;
+        setTimeout(() => { map.resize(); updateLiveHUD(); }, 60);
+        acquireWakeLock();
+
+        if (session.mode === 'simulator') {
+          $('sim-bar').classList.remove('hidden');
+          state.live.simPaused = false;
+          state.live.simDir = -1;
+          state.live.simIdx = Math.max(1, pts.length - 1);
+          state.live.simT = 0;
+
+          if (!session.track.length) {
+            ingestPoint(pts[state.live.simIdx].lat, pts[state.live.simIdx].lng, 3, state.live.simSpeed / 3.6, Date.now());
+          }
+          state.live.simId = setInterval(() => {
+            if (state.live.paused || state.live.simPaused) return;
+            const pArr = state.axis.points;
+            const nextIdx = state.live.simIdx + state.live.simDir;
+            if (nextIdx < 0 || nextIdx >= pArr.length) {
+              state.live.simDir *= -1;
+              return;
+            }
+            const a = pArr[state.live.simIdx];
+            const b = pArr[nextIdx];
+            const seg = Math.max(1, RoadEngine.haversine(a.lat, a.lng, b.lat, b.lng));
+            state.live.simT += (state.live.simSpeed / 3.6) / seg;
+            if (state.live.simT >= 1) {
+              state.live.simT = 0;
+              state.live.simIdx = nextIdx;
+            }
+            const cA = pArr[state.live.simIdx];
+            const cB = pArr[Math.max(0, Math.min(pArr.length - 1, state.live.simIdx + state.live.simDir))];
+            ingestPoint(
+              cA.lat + (cB.lat - cA.lat) * state.live.simT,
+              cA.lng + (cB.lng - cA.lng) * state.live.simT,
+              3, state.live.simSpeed / 3.6, Date.now()
+            );
+          }, 1000);
+        } else {
+          $('sim-bar').classList.add('hidden');
+          if (!navigator.geolocation) {
+            toast('GPS no disponible. Prueba Modo Simulador.');
+          } else {
+            state.live.watchId = navigator.geolocation.watchPosition(
+              p => ingestPoint(p.coords.latitude, p.coords.longitude, p.coords.accuracy, p.coords.speed, p.timestamp || Date.now()),
+              () => toast('Sin señal GPS o permiso denegado'),
+              { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+            );
+          }
+        }
+
+        state.live.timerId = setInterval(() => {
+          if (!state.live.paused && state.activeSession) {
+            state.activeSession.elapsedMs += 1000;
+            $('live-time').textContent = fmtTime(state.activeSession.elapsedMs);
+          }
+        }, 1000);
+      }
+
+      function stopTracking() {
+        if (state.live.watchId != null) { navigator.geolocation.clearWatch(state.live.watchId); state.live.watchId = null; }
+        clearInterval(state.live.simId);
+        clearInterval(state.live.timerId);
+        releaseWakeLock();
+      }
+
+      /* ---------------- FICHA DE HALLAZGO ---------------- */
+      function openDefectModal(existing = null) {
+        const s = state.activeSession || state.reviewSession;
+        if (!s) return;
+        const cats = CATEGORIES[s.sector] || CATEGORIES['General'];
+
+        if (existing) {
+          state.editingId = existing.id;
+          state.draft = JSON.parse(JSON.stringify(existing));
+          $('def-title').textContent = 'Editar Hallazgo';
+        } else {
+          const frozen = RoadEngine.formatChainage(state.live.stationM);
+          state.editingId = null;
+          state.draft = {
+            id: 'd_' + Date.now(),
+            ts: Date.now(),
+            lat: state.live.lat,
+            lng: state.live.lng,
+            sentidoShort: state.live.sentidoShort,
+            sentidoLabel: state.live.sentidoLabel,
+            rawProg: frozen,
+            progStart: frozen,
+            progEnd: '',
+            lengthM: 0,
+            type: 'Puntual',
+            category: cats[0],
+            transverse: '',
+            notes: '',
+            photos: []
+          };
+          $('def-title').textContent = 'Nuevo Hallazgo';
+        }
+
+        const d = state.draft;
+        $('def-raw-badge').textContent = `GPS Bruto: Km ${d.rawProg}`;
+        $('def-dir-lbl').textContent = d.sentidoShort.toUpperCase();
+        $('inp-prog-start').value = d.progStart;
+        $('inp-prog-end').value = d.progEnd || '';
+        $('inp-notes').value = d.notes || '';
+        $('btn-cap-end').classList.toggle('hidden', !state.activeSession);
+
+        const sel = $('sel-category');
+        sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+        sel.value = cats.includes(d.category) ? d.category : cats[0];
+
+        renderDefectType();
+        renderTransverse();
+        renderPhotos();
+        calcExtLen();
+        $('modal-defect').classList.remove('hidden');
+      }
+
+      function renderDefectType() {
+        const isExt = state.draft.type === 'Por Extensión';
+        document.querySelectorAll('.dtype-btn').forEach(b => b.classList.toggle('active', b.dataset.dtype === state.draft.type));
+        $('ext-box').classList.toggle('hidden', !isExt);
+      }
+
+      function calcExtLen() {
+        const a = RoadEngine.parseChainage($('inp-prog-start').value);
+        const b = RoadEngine.parseChainage($('inp-prog-end').value);
+        const len = (a != null && b != null) ? Math.abs(b - a) : 0;
+        state.draft.lengthM = len;
+        $('ext-len-lbl').textContent = `Longitud: ${len} m`;
+      }
+
+      function renderTransverse() {
+        document.querySelectorAll('.tloc-btn').forEach(b => b.classList.toggle('active-light', state.draft.transverse === b.dataset.tloc));
+      }
+
+      function renderPhotos() {
+        const list = state.draft.photos || [];
+        $('def-photo-cnt').textContent = `${list.length} foto${list.length === 1 ? '' : 's'}`;
+        const grid = $('def-photo-grid');
+        grid.innerHTML = '';
+        list.forEach(p => {
+          const el = document.createElement('div');
+          el.className = 'photo-card';
+          el.innerHTML = `<img src="${p.dataUrl}" /><span class="photo-kb">${p.kb} KB</span><button type="button" class="photo-del">✕</button>`;
+          el.querySelector('button').onclick = () => {
+            state.draft.photos = state.draft.photos.filter(x => x.id !== p.id);
+            renderPhotos();
+          };
+          grid.appendChild(el);
+        });
+      }
+
+      async function saveDefect() {
+        const s = state.activeSession || state.reviewSession;
+        if (!s || !state.draft) return;
+        const d = state.draft;
+        const sM = RoadEngine.parseChainage($('inp-prog-start').value);
+        d.progStart = sM != null ? RoadEngine.formatChainage(sM) : d.rawProg;
+        if (d.type === 'Por Extensión') {
+          const eM = RoadEngine.parseChainage($('inp-prog-end').value);
+          d.progEnd = eM != null ? RoadEngine.formatChainage(eM) : '';
+          d.lengthM = (sM != null && eM != null) ? Math.abs(eM - sM) : 0;
+        } else {
+          d.progEnd = ''; d.lengthM = 0;
+        }
+        d.category = $('sel-category').value;
+        d.notes = $('inp-notes').value.trim();
+
+        if (state.editingId) {
+          const i = s.findings.findIndex(x => x.id === state.editingId);
+          if (i >= 0) s.findings[i] = d;
+        } else {
+          s.findings.push(d);
+        }
+        await LocalDB.saveSession(s);
+        $('modal-defect').classList.add('hidden');
+        toast(state.editingId ? 'Hallazgo actualizado' : `Guardado en Km ${d.progStart}`);
+        if (state.activeSession) updateLiveHUD();
+        if (state.reviewSession) renderReview();
+      }
+
+      /* ---------------- REVISIÓN Y HISTORIAL ---------------- */
+      function openReview(session) {
+        state.activeSession = null;
+        state.reviewSession = session;
+        showView('view-review');
+        renderReview();
+      }
+
+      function renderReview() {
+        const s = state.reviewSession;
+        if (!s) return;
+        $('rev-sub').textContent = `${s.sector} • ${new Date(s.startedAt).toLocaleString('es-PY', { dateStyle: 'short', timeStyle: 'short' })}`;
+        $('rev-km').textContent = `${(s.distanceM / 1000).toFixed(2)} km`;
+        $('rev-time').textContent = fmtTime(s.elapsedMs);
+        $('rev-clima').textContent = s.clima;
+        $('rev-total').textContent = s.findings.length;
+
+        const list = $('rev-list');
+        if (!s.findings.length) {
+          list.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px;">Sin hallazgos registrados.</div>';
+          return;
+        }
+        list.innerHTML = '';
+        s.findings.forEach((f, idx) => {
+          const el = document.createElement('div');
+          el.className = 'list-item';
+          const ext = f.type === 'Por Extensión'
+            ? `<span class="badge badge-amber" style="font-size:10px;padding:2px 7px;">→ Km ${f.progEnd || '?'} (${f.lengthM}m)</span>`
+            : `<span class="badge badge-slate" style="font-size:10px;padding:2px 7px;">Puntual</span>`;
+          el.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="font-size:11px;font-weight:900;color:var(--text-muted);">#${idx + 1}</span>
+                <span class="tabular" style="font-size:15px;font-weight:900;">Km ${f.progStart}</span>
+                ${ext}
+              </div>
+              <span style="font-size:11px;font-weight:800;color:var(--text-muted);">📷 ${(f.photos || []).length}</span>
+            </div>
+            <div style="font-size:12px;font-weight:800;color:var(--accent);">${f.category} ${f.transverse ? `• ${f.transverse}` : ''}</div>
+            ${f.notes ? `<div style="font-size:12px;color:var(--text-muted);">${f.notes}</div>` : ''}
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <button type="button" class="btn-secondary btn-ed" style="flex:1;padding:8px;">✏️ Editar</button>
+              <button type="button" class="btn-secondary btn-dl" style="padding:8px 12px;color:#fca5a5;border-color:rgba(239,68,68,0.4);">🗑️</button>
+            </div>
+          `;
+          el.querySelector('.btn-ed').onclick = () => openDefectModal(f);
+          el.querySelector('.btn-dl').onclick = async () => {
+            if (await confirmBox('Eliminar hallazgo', `¿Borrar el hallazgo #${idx + 1} (Km ${f.progStart})?`)) {
+              s.findings = s.findings.filter(x => x.id !== f.id);
+              await LocalDB.saveSession(s);
+              renderReview();
+              toast('Hallazgo eliminado');
+            }
+          };
+          list.appendChild(el);
+        });
+      }
+
+      async function renderHistory() {
+        const all = await LocalDB.getAllSessions();
+        const active = all.find(s => s.status === 'active');
+        if (active) {
+          $('resume-banner').classList.remove('hidden');
+          $('resume-info').textContent = `${active.sector} • ${(active.distanceM / 1000).toFixed(2)} km • ${active.findings.length} hallazgos`;
+          $('btn-resume').onclick = () => startTracking(active);
+        } else {
+          $('resume-banner').classList.add('hidden');
+        }
+
+        $('history-count').textContent = all.length;
+        const box = $('history-list');
+        if (!all.length) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:10px;">No hay relevamientos guardados aún.</div>';
+          return;
+        }
+        box.innerHTML = '';
+        all.forEach(s => {
+          const el = document.createElement('div');
+          el.className = 'list-item';
+          el.style.flexDirection = 'row';
+          el.style.alignItems = 'center';
+          el.style.justifyContent = 'space-between';
+          el.innerHTML = `
+            <div>
+              <div style="font-size:13px;font-weight:900;">${s.sector} • ${s.clima}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${new Date(s.startedAt).toLocaleDateString('es-PY')} • ${(s.distanceM / 1000).toFixed(2)} km • ${s.findings.length} hallazgos</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-secondary btn-op" style="padding:7px 11px;">Abrir</button>
+              <button type="button" class="btn-secondary btn-rm" style="padding:7px 9px;color:#fca5a5;">🗑️</button>
+            </div>
+          `;
+          el.querySelector('.btn-op').onclick = () => openReview(s);
+          el.querySelector('.btn-rm').onclick = async () => {
+            if (await confirmBox('Eliminar relevamiento', 'Se borrará este registro y sus fotos del dispositivo.')) {
+              await LocalDB.deleteSession(s.id);
+              renderHistory();
+              toast('Eliminado');
+            }
+          };
+          box.appendChild(el);
+        });
+      }
+
+      /* ---------------- EVENTOS ---------------- */
+      function bindEvents() {
+        window.addEventListener('resize', () => { if (map) map.resize(); });
+
+        // Carga manual de GeoJSON
+        $('input-geojson-file').onchange = async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            const parsed = RoadEngine.parseGeoJSON(JSON.parse(text), file.name);
+            state.axis = parsed;
+            await LocalDB.saveAxis(parsed);
+            updateAxisUI();
+            toast(`Eje cargado: ${parsed.points.length} puntos`);
+          } catch (err) {
+            toast('Error al leer GeoJSON: ' + err.message, 3500);
+          }
+          e.target.value = '';
+        };
+
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.onclick = () => {
+            state.setup.mode = b.dataset.mode;
+            document.querySelectorAll('.mode-btn').forEach(x => x.classList.toggle('active', x.dataset.mode === state.setup.mode));
+            $('mode-hint').textContent = state.setup.mode === 'gps'
+              ? 'Usa el sensor GPS satelital del celular (sin internet) proyectado al eje cargado.'
+              : 'Recorre suavemente el eje GeoJSON cargado para probar en PC.';
+          };
+        });
+
+        document.querySelectorAll('.sector-btn').forEach(b => {
+          b.onclick = () => {
+            state.setup.sector = b.dataset.sector;
+            document.querySelectorAll('.sector-btn').forEach(x => x.classList.toggle('active', x.dataset.sector === state.setup.sector));
+          };
+        });
+
+        document.querySelectorAll('.clima-btn').forEach(b => {
+          b.onclick = () => {
+            state.setup.clima = b.dataset.clima;
+            document.querySelectorAll('.clima-btn').forEach(x => x.classList.toggle('active-light', x.dataset.clima === state.setup.clima));
+          };
+        });
+
+        $('btn-start').onclick = async () => {
+          const session = {
+            id: 'ses_' + Date.now(),
+            status: 'active',
+            startedAt: Date.now(),
+            mode: state.setup.mode,
+            sector: state.setup.sector,
+            clima: state.setup.clima,
+            distanceM: 0,
+            elapsedMs: 0,
+            track: [],
+            findings: []
+          };
+          await LocalDB.saveSession(session);
+          startTracking(session);
+        };
+
+        // En Ruta
+        $('btn-zoom-in').onclick = () => map && map.zoom(1.35);
+        $('btn-zoom-out').onclick = () => map && map.zoom(0.75);
+        $('btn-center').onclick = () => map && map.centerOnLive();
+
+        $('btn-sim-play').onclick = () => {
+          state.live.simPaused = !state.live.simPaused;
+          $('btn-sim-play').textContent = state.live.simPaused ? 'Avanzar' : 'Pausar';
+        };
+        $('btn-sim-flip').onclick = () => {
+          state.live.simDir *= -1;
+          toast('Sentido del simulador invertido');
+        };
+        document.querySelectorAll('.sim-spd').forEach(b => {
+          b.onclick = () => {
+            state.live.simSpeed = Number(b.dataset.spd);
+            document.querySelectorAll('.sim-spd').forEach(x => x.classList.toggle('active', Number(x.dataset.spd) === state.live.simSpeed));
+          };
+        });
+
+        $('btn-add-defect').onclick = () => openDefectModal(null);
+        $('btn-pause').onclick = () => {
+          state.live.paused = !state.live.paused;
+          $('btn-pause').textContent = state.live.paused ? '▶ Reanudar' : '⏸ Pausar';
+          toast(state.live.paused ? 'Rastreo pausado' : 'Rastreo reanudado');
+        };
+        $('btn-finish').onclick = async () => {
+          if (!(await confirmBox('Finalizar Relevamiento', '¿Cerrar el recorrido y pasar a revisión y exportación?'))) return;
+          stopTracking();
+          state.activeSession.status = 'completed';
+          await LocalDB.saveSession(state.activeSession);
+          openReview(state.activeSession);
+        };
+
+        // Modal Hallazgo
+        $('btn-def-close').onclick = () => $('modal-defect').classList.add('hidden');
+        document.querySelectorAll('.dtype-btn').forEach(b => {
+          b.onclick = () => { state.draft.type = b.dataset.dtype; renderDefectType(); calcExtLen(); };
+        });
+        $('inp-prog-start').oninput = calcExtLen;
+        $('inp-prog-end').oninput = calcExtLen;
+        $('btn-cap-end').onclick = () => {
+          $('inp-prog-end').value = RoadEngine.formatChainage(state.live.stationM);
+          calcExtLen();
+        };
+        document.querySelectorAll('.tloc-btn').forEach(b => {
+          b.onclick = () => {
+            state.draft.transverse = state.draft.transverse === b.dataset.tloc ? '' : b.dataset.tloc;
+            renderTransverse();
+          };
+        });
+        const onPhotos = async e => {
+          for (const f of Array.from(e.target.files || [])) {
+            try { state.draft.photos.push(await compressPhoto(f)); } catch { toast('Error al comprimir foto'); }
+          }
+          renderPhotos();
+          e.target.value = '';
+        };
+        $('inp-cam').onchange = onPhotos;
+        $('inp-gal').onchange = onPhotos;
+        $('btn-def-save').onclick = saveDefect;
+
+        // Revisión y Exportación
+        $('btn-rev-home').onclick = () => {
+          state.reviewSession = null;
+          showView('view-setup');
+          renderHistory();
+        };
+        $('btn-export-zip').onclick = async () => {
+          const st = $('export-status');
+          st.classList.remove('hidden');
+          st.textContent = 'Empaquetando .ZIP offline...';
+          try {
+            await Exporter.exportZIP(state.reviewSession);
+            st.textContent = '✅ Paquete .ZIP generado con éxito';
+          } catch (err) {
+            st.textContent = '❌ Error: ' + err.message;
+          }
+        };
+        $('btn-export-csv').onclick = async () => {
+          const blob = new Blob([Exporter.buildCSV(state.reviewSession)], { type: 'text/csv;charset=utf-8;' });
+          await Exporter.deliver(blob, 'relevamiento.csv', 'text/csv');
+          toast('CSV descargado');
+        };
+        $('btn-export-kml').onclick = async () => {
+          const blob = new Blob([Exporter.buildKML(state.reviewSession)], { type: 'application/vnd.google-earth.kml+xml' });
+          await Exporter.deliver(blob, 'recorrido.kml', 'application/vnd.google-earth.kml+xml');
+          toast('KML descargado');
+        };
+      }
+
+      async function boot() {
+        await LocalDB.init();
+        bindEvents();
+        await loadInitialAxis();
+        await renderHistory();
+
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            p => {
+              $('setup-gps-badge').textContent = `GPS ±${Math.round(p.coords.accuracy)}m`;
+              $('setup-gps-badge').className = 'badge badge-green';
+            },
+            () => { $('setup-gps-badge').textContent = 'Sin GPS'; },
+            { enableHighAccuracy: true, timeout: 6000 }
+          );
+        } else {
+          $('setup-gps-badge').textContent = 'Sin GPS';
+        }
+      }
+
+      return { boot };
+    })();
+
+    window.addEventListener('DOMContentLoaded', () => FieldApp.boot());
+  </script>
+</body>
+</html>
